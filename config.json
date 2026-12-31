@@ -7,8 +7,8 @@
     "https://iptv-org.github.io/iptv/categories/news.m3u",
     "https://iptv-org.github.io/iptv/categories/documentary.m3u"
   ],
-  "local_keywords": [],
-  "international": ["CGTN", "BBC News", "CNN", "Al Jazeera English", "France 24", "DW", "NHK World", "CNA", "Bloomberg", "KBS World", "Arirang", "凤凰"],
+  "local_keywords": ["北京", "Beijing", "BRTV", "河南", "Henan", "浙江", "Zhejiang", "钱江", "湖南", "Hunan", "金鹰"],
+  "international": ["凤凰"],
   "block_keywords": [],
   "max_per_channel": 3,
   "keep_unverified_cn": true,
