@@ -1,0 +1,30 @@
+name: update-iptv
+on:
+  schedule:
+    - cron: "17 */8 * * *"   # 每 8 小时
+  workflow_dispatch:
+  push:
+    paths: [config.json, custom.m3u, update.py]
+permissions:
+  contents: write
+concurrency:
+  group: update-iptv
+jobs:
+  update:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        if: ${{ !vars.RUNNER }}
+        with:
+          python-version: "3.12"
+      - run: python3 update.py
+        env:
+          KEEP_UNVERIFIED: ${{ vars.RUNNER && '0' || '1' }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tv.m3u status.txt
+          git diff --cached --quiet || (git commit -m "update playlist" && git pull --rebase && git push)
+      - run: curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@main/tv.m3u" || true
