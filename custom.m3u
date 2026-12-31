@@ -1,0 +1,4 @@
+#EXTM3U
+# 手动添加的频道写在这里:永远排在最前面,不会被删除。格式示例(去掉行首的 # 号):
+# #EXTINF:-1 group-title="地方",某某新闻综合
+# http://example.com/live.m3u8
