@@ -1,7 +1,7 @@
 {
   "sources": [
-    ”https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u“,
-    “https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/fm.m3u”,
+    "https://raw.githubusercontent.com/vbskycn/iptv/master/tv/iptv4.m3u",
+    "https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/fm.m3u",
     "https://iptv-org.github.io/iptv/countries/cn.m3u",
     "https://iptv-org.github.io/iptv/countries/hk.m3u",
     "https://iptv-org.github.io/iptv/categories/news.m3u",
