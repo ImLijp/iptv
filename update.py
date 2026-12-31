@@ -41,9 +41,41 @@ def chinese_names():
             out[c["id"]] = zh
     return out
 
+PINYIN = {"北京": "beijing|brtv", "河南": "henan", "浙江": "zhejiang", "湖南": "hunan",
+          "山东": "shandong", "江苏": "jiangsu", "上海": "dragon|shanghai", "东方": "dragon",
+          "安徽": "anhui", "广东": "guangdong", "河北": "hebei", "湖北": "hubei"}
+
+def pick(it, zh):
+    """白名单:only_satellite 非空时,只留央视和指定卫视"""
+    key = classify(it, zh)
+    wanted = CFG.get("only_satellite") or []
+    if not key or not wanted or key[0] == "央视":
+        return key
+    if key[0] == "卫视":
+        for p in wanted:
+            if p in key[1] or (p in PINYIN and re.search(PINYIN[p], key[1], re.I)):
+                return "卫视", p + "卫视"
+    return None
+
+EN = dict(p.split(":") for p in (
+    "beijing:北京 tianjin:天津 hebei:河北 shanxi:山西 shaanxi:陕西 liaoning:辽宁 jilin:吉林 "
+    "heilongjiang:黑龙江 jiangsu:江苏 zhejiang:浙江 anhui:安徽 jiangxi:江西 shandong:山东 henan:河南 "
+    "hubei:湖北 hunan:湖南 guangdong:广东 guangxi:广西 hainan:海南 chongqing:重庆 sichuan:四川 "
+    "guizhou:贵州 yunnan:云南 gansu:甘肃 qinghai:青海 ningxia:宁夏 xinjiang:新疆 tibet:西藏 "
+    "shenzhen:深圳 bingtuan:兵团 yanbian:延边").split())
+
+def unify(name):
+    """英文卫视名换成中文,去掉 HD,便于合并重复频道"""
+    m = re.match(r"(\w+) (?:Satellite (?:TV|Channel))", name, re.I)
+    if m and m[1].lower() in EN:
+        return EN[m[1].lower()] + "卫视"
+    if name.lower() == "hunan tv":
+        return "湖南卫视"
+    return re.sub(r"(卫视)\s*(HD|高清)$", r"\1", name)
+
 def classify(it, zh):
     """返回 (分组, 显示名),不需要的频道返回 None"""
-    name = re.sub(r"\s*[\(\[].*?[\)\]]", "", it["name"]).strip()
+    name = unify(re.sub(r"\s*[\(\[].*?[\)\]]", "", it["name"]).strip())
     cid = it["attrs"].get("tvg-id", "").split("@")[0]
     if any(k.lower() in name.lower() for k in CFG["block_keywords"]):
         return None
@@ -53,7 +85,7 @@ def classify(it, zh):
     for k in CFG["international"]:
         if re.search(rf"(?<![A-Za-z]){re.escape(k)}(?![A-Za-z])", name, re.I):
             return "国际", name
-    show = zh.get(cid, name)
+    show = unify(name if CJK.search(name) else zh.get(cid, name))
     country = cid.rsplit(".", 1)[-1]
     if "卫视" in show or (country == "cn" and "satellite" in name.lower()):
         return "卫视", show
@@ -103,9 +135,12 @@ def main():
             print("源下载失败:", src, e)
     zh, channels, seen = chinese_names(), {}, set()
     for it in items:
-        key = classify(it, zh)
-        if key and it["url"] not in seen:
-            seen.add(it["url"])
+        key = pick(it, zh)
+        url = it["url"].split("#")[0].rstrip("?")
+        same = re.sub(r"^https?://", "", url)          # 只差 http/https 或 ? 的算同一条
+        bad = ".mp4" in url.lower() or any(b in url for b in CFG.get("block_urls", []))
+        if key and not bad and same not in seen:
+            seen.add(same)
             channels.setdefault(key, []).append(it)
 
     todo = [it for v in channels.values() for it in v]
@@ -128,7 +163,8 @@ def main():
             result.append((key[0], label, it))
 
     # 保险:结果异常偏少时保留旧列表,并让任务报错(GitHub 会发邮件)
-    old = len(parse(open("tv.m3u", encoding="utf-8").read())) if os.path.exists("tv.m3u") else 0
+    prev = parse(open("tv.m3u", encoding="utf-8").read()) if os.path.exists("tv.m3u") else []
+    old = sum(1 for i in prev if pick(i, zh))   # 只比较现在仍需要的频道
     if not verified or len(result) < old * 0.5:
         sys.exit(f"结果异常({len(result)} 条,原有 {old} 条),保留旧列表")
 
