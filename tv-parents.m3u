@@ -1,4 +1,5 @@
 #EXTM3U
+https://raw.githubusercontent.com/ImLijp/iptv/main/tv-parents.m3u
 #EXTINF:-1 group-title="央视频道",CCTV-2
 http://shangyan-livod-cdn.cmsrict.com/gitv_live/G_CCTV-2-HQ/G_CCTV-2-HQ.m3u8
 #EXTINF:-1 group-title="央视频道",CCTV-2 备1
