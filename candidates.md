@@ -6,6 +6,6 @@
 
 | 抽查可用 | 央视/卫视条目 | 仓库 | Stars | 地址 |
 |---|---|---|---|---|
-| 20/20 | 53 | fanmingming/live | 29272 | `https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/fm.m3u` |
-| 20/20 | 42 | ANOKO1122/iptv-zb-zy | 16 | `https://raw.githubusercontent.com/ANOKO1122/iptv-zb-zy/main/output/ipv4/result.m3u` |
-| 17/20 | 29 | TianmuTNT/iptv | 380 | `https://raw.githubusercontent.com/TianmuTNT/iptv/main/iptv.m3u` |
+| 20/20 | 53 | fanmingming/live | 29277 | `https://raw.githubusercontent.com/fanmingming/live/main/radio/m3u/fm.m3u` |
+| 19/20 | 42 | ANOKO1122/iptv-zb-zy | 16 | `https://raw.githubusercontent.com/ANOKO1122/iptv-zb-zy/main/output/ipv4/result.m3u` |
+| 14/20 | 28 | TianmuTNT/iptv | 380 | `https://raw.githubusercontent.com/TianmuTNT/iptv/main/iptv.m3u` |
